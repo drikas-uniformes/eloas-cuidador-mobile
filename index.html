@@ -88,7 +88,6 @@
       <input id="busca-idoso" placeholder="🔎 Localizar idoso por nome ou CPF..." oninput="renderIdosos()" style="margin-bottom:10px;" />
       <div id="lista-idosos"></div>
     </section>
-
     <!-- 3. MEDICAMENTOS -->
     <section id="sec-remedios" class="sec">
       <div class="sec-title">💊 Controle de Medicamentos</div>
@@ -185,7 +184,6 @@
       </div>
       <div id="lista-escala"></div>
     </section>
-
     <!-- 7. FLUXO DE CAIXA & GERADOR DE PIX -->
     <section id="sec-caixa" class="sec">
       <div class="sec-title">💰 Fluxo de Caixa & PIX Oficial</div>
@@ -231,6 +229,8 @@
       <div class="card">
         <div class="card-title">🛡️ Backup & Segurança</div>
         <button class="btn btn-purple" onclick="exportarBackup()">📤 Exportar Backup (.JSON)</button>
+        <input type="file" id="arquivo-backup-json" accept=".json" style="display:none" onchange="importarBackup(this)" />
+        <button class="btn btn-blue" onclick="document.getElementById('arquivo-backup-json').click()">📥 Importar Backup (.JSON)</button>
         <button class="btn btn-red" onclick="sairApp()">🚪 Sair e Bloquear App</button>
       </div>
     </section>
@@ -264,4 +264,3 @@
   <script src="js/app.js"></script>
 </body>
 </html>
-
