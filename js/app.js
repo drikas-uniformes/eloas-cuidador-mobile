@@ -56,47 +56,52 @@ function mudarAba(aba, btn) {
   if (aba === "inicio") atualizarRobo();
 }
 
-// MÁSCARAS AUTOMÁTICAS MOBILE
 function maskCPF(el) {
   let v = el.value.replace(/\D/g, "").slice(0, 11);
   v = v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
   el.value = v;
 }
+
 function maskTel(el) {
   let v = el.value.replace(/\D/g, "").slice(0, 11);
   v = v.replace(/^(\d{2})(\d)/g, "($1) $2").replace(/(\d)(\d{4})$/, "$1-$2");
   el.value = v;
 }
+
 function maskCEP(el) {
   let v = el.value.replace(/\D/g, "").slice(0, 8);
   el.value = v.replace(/^(\d{5})(\d)/, "$1-$2");
 }
+
 function maskData(el) {
   let v = el.value.replace(/\D/g, "").slice(0, 8);
   v = v.replace(/(\d{2})(\d)/, "$1/$2").replace(/(\d{2})(\d)/, "$1/$2");
   el.value = v;
 }
+
 function maskHora(el) {
   let v = el.value.replace(/\D/g, "").slice(0, 4);
   el.value = v.replace(/(\d{2})(\d)/, "$1:$2");
 }
+
 function maskMoeda(el) {
   let v = el.value.replace(/\D/g, "");
   if (!v) { el.value = ""; return; }
   el.value = "R$ " + (parseInt(v, 10) / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
 function moedaParaFloat(txt) {
   return parseFloat((txt || "0").replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
 }
+
 function floatParaMoeda(num) {
   return "R$ " + Number(num || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-
 async function buscarCEP() {
   const cep = document.getElementById("idoso-cep").value.replace(/\D/g, "");
   if (cep.length !== 8) { alert("Digite um CEP válido com 8 números."); return; }
   try {
-    let res = await fetch(`https://viacep.com.br{cep}/json/`);
+    let res = await fetch(["https://viacep.com.br", cep, "/json/"].join(""));
     let d = await res.json();
     if (!d.erro && d.localidade) {
       const loc = [d.logradouro, d.bairro].filter(Boolean).join(", ");
@@ -105,7 +110,7 @@ async function buscarCEP() {
     }
   } catch {}
   try {
-    let res2 = await fetch(`https://brasilapi.com.br{cep}`);
+    let res2 = await fetch(["https://brasilapi.com.br", cep].join(""));
     let d2 = await res2.json();
     if (d2.city) {
       const loc = [d2.street, d2.neighborhood].filter(Boolean).join(", ");
@@ -212,19 +217,18 @@ function excluirItem(colecao, id, renderFn) {
 function renderIdosos() {
   const filtro = (document.getElementById("busca-idoso").value || "").toLowerCase();
   const lista = carregarDB().idosos.filter(i => i.nome.toLowerCase().includes(filtro) || (i.cpf || "").includes(filtro));
-  document.getElementById("lista-idosos").innerHTML = lista.map(i => `
-    <div class="item-lista">
-      <h4>🧓 ${i.nome} ${i.sangue ? `(${i.sangue})` : ""}</h4>
-      <p><b>Resp:</b> ${i.resp || "-"} • ${i.tel || "-"}<br><b>Alertas:</b> ${i.alergias || "Nenhum"}</p>
-      <div class="item-acoes">
-        <button class="btn btn-blue btn-sm" onclick="editarIdoso(${i.id})">✏️ Alterar</button>
-        <button class="btn btn-purple btn-sm" onclick="abrirQREmergencia(${i.id})">📱 QR Emergência</button>
-        <button class="btn btn-red btn-sm" onclick="excluirItem('idosos', ${i.id}, renderIdosos)">🗑️ Excluir</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("lista-idosos").innerHTML = lista.map(i =>
+    '<div class="item-lista">' +
+      `<h4>🧓 ${i.nome} ${i.sangue ? `(${i.sangue})` : ""}</h4>` +
+      `<p><b>Resp:</b> ${i.resp || "-"} • ${i.tel || "-"}<br><b>Alertas:</b> ${i.alergias || "Nenhum"}</p>` +
+      '<div class="item-acoes">' +
+        `<button class="btn btn-blue btn-sm" onclick="editarIdoso(${i.id})">✏️ Alterar</button>` +
+        `<button class="btn btn-purple btn-sm" onclick="abrirQREmergencia(${i.id})">📱 QR Emergência</button>` +
+        `<button class="btn btn-red btn-sm" onclick="excluirItem('idosos', ${i.id}, renderIdosos)">🗑️ Excluir</button>` +
+      '</div>' +
+    '</div>'
+  ).join("");
 }
-
 function salvarRemedio() {
   const sel = document.getElementById("med-idoso");
   const nome = document.getElementById("med-nome").value.trim();
@@ -256,16 +260,16 @@ function darDoseMobile(id) {
 }
 
 function renderRemedios() {
-  document.getElementById("lista-remedios").innerHTML = carregarDB().remedios.map(m => `
-    <div class="item-lista" style="border-left-color:${m.est <= m.min ? '#EF4444' : '#16A34A'}">
-      <h4>💊 ${m.nome} (${m.dose || "1 un"})</h4>
-      <p><b>Paciente:</b> ${m.idosoNome} • <b>Horários:</b> ${m.hora || "-"}<br><b>Estoque:</b> ${m.est} un. (Mín: ${m.min})</p>
-      <div class="item-acoes">
-        <button class="btn btn-green btn-sm" onclick="darDoseMobile(${m.id})">✅ Dar Dose (-1)</button>
-        <button class="btn btn-red btn-sm" onclick="excluirItem('remedios', ${m.id}, renderRemedios)">🗑️ Excluir</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("lista-remedios").innerHTML = carregarDB().remedios.map(m =>
+    `<div class="item-lista" style="border-left-color:${m.est <= m.min ? '#EF4444' : '#16A34A'}">` +
+      `<h4>💊 ${m.nome} (${m.dose || "1 un"})</h4>` +
+      `<p><b>Paciente:</b> ${m.idosoNome} • <b>Horários:</b> ${m.hora || "-"}<br><b>Estoque:</b> ${m.est} un. (Mín: ${m.min})</p>` +
+      '<div class="item-acoes">' +
+        `<button class="btn btn-green btn-sm" onclick="darDoseMobile(${m.id})">✅ Dar Dose (-1)</button>` +
+        `<button class="btn btn-red btn-sm" onclick="excluirItem('remedios', ${m.id}, renderRemedios)">🗑️ Excluir</button>` +
+      '</div>' +
+    '</div>'
+  ).join("");
 }
 
 function salvarDiario() {
@@ -294,21 +298,21 @@ function enviarPlantaoWhats(id) {
   const d = carregarDB().diario.find(x => x.id === id);
   if (!d) return;
   const txt = `*PASSAGEM DE PLANTAO - ELOA'S CARE*%0A*Paciente:* ${d.idosoNome}%0A*Data/Hora:* ${d.dataHora}%0A*Sinais:* PA ${d.pa} | Glic ${d.glic} | Temp ${d.temp}°C | Sat ${d.sat}%0A*Agua:* ${d.agua}ml%0A*Rotina:* ${d.rotina}%0A*Cuidador:* ${d.cuid}%0A*Obs:* ${d.obs}`;
-  window.open(`https://wa.me{txt}`, "_blank");
+  window.open(["https://wa.me", txt].join(""), "_blank");
 }
 
 function renderDiario() {
-  document.getElementById("lista-diario").innerHTML = carregarDB().diario.map(d => `
-    <div class="item-lista">
-      <h4>📋 ${d.idosoNome} • <small>${d.dataHora}</small></h4>
-      <p><b>PA:</b> ${d.pa} | <b>Glic:</b> ${d.glic} | <b>Temp:</b> ${d.temp}°C | <b>Sat:</b> ${d.sat} | <b>Água:</b> ${d.agua}ml<br>
-      <b>Rotina:</b> ${d.rotina}<br><b>Cuidador:</b> ${d.cuid} ${d.obs ? `• <i>${d.obs}</i>` : ""}</p>
-      <div class="item-acoes">
-        <button class="btn btn-whats btn-sm" onclick="enviarPlantaoWhats(${d.id})">📲 Enviar WhatsApp</button>
-        <button class="btn btn-red btn-sm" onclick="excluirItem('diario', ${d.id}, renderDiario)">🗑️ Excluir</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("lista-diario").innerHTML = carregarDB().diario.map(d =>
+    '<div class="item-lista">' +
+      `<h4>📋 ${d.idosoNome} • <small>${d.dataHora}</small></h4>` +
+      `<p><b>PA:</b> ${d.pa} | <b>Glic:</b> ${d.glic} | <b>Temp:</b> ${d.temp}°C | <b>Sat:</b> ${d.sat} | <b>Água:</b> ${d.agua}ml<br>` +
+      `<b>Rotina:</b> ${d.rotina}<br><b>Cuidador:</b> ${d.cuid} ${d.obs ? `• <i>${d.obs}</i>` : ""}</p>` +
+      '<div class="item-acoes">' +
+        `<button class="btn btn-whats btn-sm" onclick="enviarPlantaoWhats(${d.id})">📲 Enviar WhatsApp</button>` +
+        `<button class="btn btn-red btn-sm" onclick="excluirItem('diario', ${d.id}, renderDiario)">🗑️ Excluir</button>` +
+      '</div>' +
+    '</div>'
+  ).join("");
 }
 
 function salvarAgenda() {
@@ -325,15 +329,15 @@ function salvarAgenda() {
 }
 
 function renderAgenda() {
-  document.getElementById("lista-agenda").innerHTML = carregarDB().agenda.map(a => `
-    <div class="item-lista">
-      <h4>📅 ${a.data} às ${a.hora} • ${a.titulo}</h4>
-      <p><b>Paciente:</b> ${a.idosoNome}<br>${a.obs || ""}</p>
-      <div class="item-acoes">
-        <button class="btn btn-red btn-sm" onclick="excluirItem('agenda', ${a.id}, renderAgenda)">🗑️ Excluir</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("lista-agenda").innerHTML = carregarDB().agenda.map(a =>
+    '<div class="item-lista">' +
+      `<h4>📅 ${a.data} às ${a.hora} • ${a.titulo}</h4>` +
+      `<p><b>Paciente:</b> ${a.idosoNome}<br>${a.obs || ""}</p>` +
+      '<div class="item-acoes">' +
+        `<button class="btn btn-red btn-sm" onclick="excluirItem('agenda', ${a.id}, renderAgenda)">🗑️ Excluir</button>` +
+      '</div>' +
+    '</div>'
+  ).join("");
 }
 
 function salvarEscala() {
@@ -353,17 +357,16 @@ function salvarEscala() {
 }
 
 function renderEscala() {
-  document.getElementById("lista-escala").innerHTML = carregarDB().escalas.map(e => `
-    <div class="item-lista">
-      <h4>👩‍⚕️ ${e.cuid} • ${e.data}</h4>
-      <p><b>Paciente:</b> ${e.idosoNome} • <b>Turno:</b> ${e.turno}<br><b>Valor:</b> ${floatParaMoeda(e.valor)}</p>
-      <div class="item-acoes">
-        <button class="btn btn-red btn-sm" onclick="excluirItem('escalas', ${e.id}, renderEscala)">🗑️ Excluir</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("lista-escala").innerHTML = carregarDB().escalas.map(e =>
+    '<div class="item-lista">' +
+      `<h4>👩‍⚕️ ${e.cuid} • ${e.data}</h4>` +
+      `<p><b>Paciente:</b> ${e.idosoNome} • <b>Turno:</b> ${e.turno}<br><b>Valor:</b> ${floatParaMoeda(e.valor)}</p>` +
+      '<div class="item-acoes">' +
+        `<button class="btn btn-red btn-sm" onclick="excluirItem('escalas', ${e.id}, renderEscala)">🗑️ Excluir</button>` +
+      '</div>' +
+    '</div>'
+  ).join("");
 }
-
 function salvarCaixa() {
   const desc = document.getElementById("cx-desc").value.trim();
   const valor = moedaParaFloat(document.getElementById("cx-valor").value);
@@ -389,19 +392,18 @@ function renderCaixa() {
   document.getElementById("cx-sai").innerText = floatParaMoeda(sai);
   document.getElementById("cx-sal").innerText = floatParaMoeda(ent - sai);
 
-  document.getElementById("lista-caixa").innerHTML = lista.map(c => `
-    <div class="item-lista" style="border-left-color:${c.tipo.includes('Entrada') ? '#16A34A' : '#DC2626'}">
-      <h4>${c.tipo.includes('Entrada') ? '🟢' : '🔴'} ${floatParaMoeda(c.valor)} • ${c.desc}</h4>
-      <p><b>Paciente:</b> ${c.idoso} • <b>Data:</b> ${c.data}</p>
-      <div class="item-acoes">
-        <button class="btn btn-blue btn-sm" onclick="gerarPixMobile(${c.id})">💠 QR Code PIX</button>
-        <button class="btn btn-red btn-sm" onclick="excluirItem('caixa', ${c.id}, renderCaixa)">🗑️ Excluir</button>
-      </div>
-    </div>
-  `).join("");
+  document.getElementById("lista-caixa").innerHTML = lista.map(c =>
+    `<div class="item-lista" style="border-left-color:${c.tipo.includes('Entrada') ? '#16A34A' : '#DC2626'}">` +
+      `<h4>${c.tipo.includes('Entrada') ? '🟢' : '🔴'} ${floatParaMoeda(c.valor)} • ${c.desc}</h4>` +
+      `<p><b>Paciente:</b> ${c.idoso} • <b>Data:</b> ${c.data}</p>` +
+      '<div class="item-acoes">' +
+        `<button class="btn btn-blue btn-sm" onclick="gerarPixMobile(${c.id})">💠 QR Code PIX</button>` +
+        `<button class="btn btn-red btn-sm" onclick="excluirItem('caixa', ${c.id}, renderCaixa)">🗑️ Excluir</button>` +
+      '</div>' +
+    '</div>'
+  ).join("");
 }
 
-// GERADOR OFICIAL DE PIX (EMVCo + CRC16)
 function crc16Pix(payload) {
   let crc = 0xFFFF;
   for (let i = 0; i < payload.length; i++) {
@@ -458,7 +460,7 @@ function fecharModalQR() {
 }
 
 function carregarLogoMobile(input) {
-  const file = input.files[0];
+  const file = input.files && input.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
@@ -486,6 +488,32 @@ function exportarBackup() {
   a.href = URL.createObjectURL(blob);
   a.download = `Backup_Eloas_Mobile_${new Date().toISOString().slice(0,10)}.json`;
   a.click();
+}
+
+function importarBackup(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const dados = JSON.parse(e.target.result);
+      if (!dados || !Array.isArray(dados.idosos)) {
+        alert("⚠️ Arquivo inválido! Selecione um backup .JSON do Eloa's Care.");
+        return;
+      }
+      if (confirm("Deseja restaurar este backup? Os dados atuais serão atualizados.")) {
+        const atual = carregarDB();
+        const mesclado = Object.assign(atual, dados);
+        salvarDB(mesclado);
+        iniciarAppMobile();
+        alert("✅ Backup restaurado com sucesso!");
+      }
+    } catch {
+      alert("❌ Erro ao ler o arquivo. Verifique se é um backup .JSON válido.");
+    }
+    input.value = "";
+  };
+  reader.readAsText(file);
 }
 
 function iniciarAppMobile() {
