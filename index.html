@@ -1,0 +1,267 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284C7" />
+  <title>Eloa's Cuidador Pro Mobile</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-512.png" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN MOBILE -->
+  <div id="tela-login" class="modal open" style="background:#0B1120;">
+    <div class="modal-box" style="text-align:left;">
+      <h2 style="color:#38BDF8;text-align:center;margin-bottom:4px;">🛡️ ELOA'S CARE MOBILE</h2>
+      <p style="color:#94A3B8;font-size:12px;text-align:center;margin-bottom:14px;">Usuário: <b>admin</b> | Senha inicial: <b>1234</b></p>
+      <label>Usuário</label>
+      <input id="login-user" value="admin" />
+      <label>Senha</label>
+      <input id="login-pass" type="password" placeholder="Digite sua senha" />
+      <button class="btn btn-green" onclick="fazerLogin()">✅ Entrar no App</button>
+      <button class="btn btn-blue" onclick="abrirTrocaSenha()">🔑 Trocar / Salvar Nova Senha</button>
+    </div>
+  </div>
+
+  <!-- TOPO FIXO -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img id="app-logo" src="icons/icon-512.png" alt="Logo" />
+      <div>
+        <div class="topbar-title" id="app-empresa">ELOA'S CARE MOBILE</div>
+        <div style="font-size:10px;color:#94A3B8;" id="info-tela-mobile">Modo Mobile Autoajustável</div>
+      </div>
+    </div>
+    <span class="badge-online">OFFLINE OK</span>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. PAINEL & ROBÔ VIGILANTE -->
+    <section id="sec-inicio" class="sec active">
+      <div class="sec-title">🤖 Robô Vigilante de Plantão</div>
+      <div class="card">
+        <div id="lista-alertas-robo"></div>
+        <button class="btn btn-blue" onclick="atualizarRobo()">🔄 Atualizar Varredura Agora</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi" style="background:#1E3A8A;"><span>Pacientes</span><strong id="kpi-idosos">0</strong></div>
+        <div class="kpi" style="background:#14532D;"><span>Remédios</span><strong id="kpi-remedios">0</strong></div>
+        <div class="kpi" style="background:#581C87;"><span>Plantões</span><strong id="kpi-escalas">0</strong></div>
+      </div>
+    </section>
+
+    <!-- 2. PRONTUÁRIO DE IDOSOS -->
+    <section id="sec-idosos" class="sec">
+      <div class="sec-title">🧓 Prontuário de Idosos</div>
+      <div class="card">
+        <input type="hidden" id="idoso-id" />
+        <label>Nome Completo*</label>
+        <input id="idoso-nome" placeholder="Ex: Dona Maria Helena" />
+        <div class="grid-2">
+          <div><label>CPF</label><input id="idoso-cpf" maxlength="14" oninput="maskCPF(this)" placeholder="000.000.000-00" /></div>
+          <div><label>Tipo Sanguíneo</label><input id="idoso-sangue" placeholder="Ex: O+" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Responsável*</label><input id="idoso-resp" placeholder="Nome do familiar" /></div>
+          <div><label>Tel. Emergência*</label><input id="idoso-tel" maxlength="15" oninput="maskTel(this)" placeholder="(47) 99999-0000" /></div>
+        </div>
+        <label>CEP (Busca Automática)</label>
+        <div class="row-cep">
+          <input id="idoso-cep" maxlength="9" oninput="maskCEP(this)" placeholder="00000-000" />
+          <button class="btn btn-blue btn-sm" onclick="buscarCEP()">🔍 Buscar</button>
+        </div>
+        <label>Endereço Completo</label>
+        <input id="idoso-end" />
+        <label>Plano de Saúde / Carteirinha</label>
+        <input id="idoso-plano" placeholder="Ex: Unimed - 0045.8899" />
+        <label>Doenças / Alergias / Alertas</label>
+        <input id="idoso-alergias" placeholder="Ex: Hipertensão, Alergia a Dipirona" />
+        <div class="grid-2">
+          <button class="btn btn-green" onclick="salvarIdoso()">💾 Salvar</button>
+          <button class="btn btn-gray" onclick="limparIdoso()">🧹 Limpar</button>
+        </div>
+      </div>
+      <input id="busca-idoso" placeholder="🔎 Localizar idoso por nome ou CPF..." oninput="renderIdosos()" style="margin-bottom:10px;" />
+      <div id="lista-idosos"></div>
+    </section>
+
+    <!-- 3. MEDICAMENTOS -->
+    <section id="sec-remedios" class="sec">
+      <div class="sec-title">💊 Controle de Medicamentos</div>
+      <div class="card">
+        <input type="hidden" id="med-id" />
+        <label>Paciente*</label>
+        <select id="med-idoso"></select>
+        <label>Medicamento*</label>
+        <input id="med-nome" placeholder="Ex: Losartana 50mg" />
+        <div class="grid-2">
+          <div><label>Dosagem</label><input id="med-dose" placeholder="1 comp." /></div>
+          <div><label>Horários</label><input id="med-hora" placeholder="08:00, 20:00" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Estoque Atual</label><input id="med-est" type="number" value="30" /></div>
+          <div><label>Estoque Mínimo</label><input id="med-min" type="number" value="5" /></div>
+        </div>
+        <button class="btn btn-green" onclick="salvarRemedio()">💾 Salvar Remédio</button>
+      </div>
+      <div id="lista-remedios"></div>
+    </section>
+
+    <!-- 4. DIÁRIO DE BORDO & PASSAGEM DE PLANTÃO -->
+    <section id="sec-diario" class="sec">
+      <div class="sec-title">📋 Diário de Bordo & Plantão</div>
+      <div class="card">
+        <label>Paciente*</label>
+        <select id="dia-idoso"></select>
+        <div class="grid-2">
+          <div><label>Pressão (PA)</label><input id="dia-pa" placeholder="120/80" /></div>
+          <div><label>Glicemia</label><input id="dia-glic" placeholder="96" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Temperatura (°C)</label><input id="dia-temp" placeholder="36.5" /></div>
+          <div><label>Saturação (%)</label><input id="dia-sat" placeholder="98%" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Água Ingerida (ml)</label><input id="dia-agua" type="number" placeholder="800" /></div>
+          <div><label>Cuidador</label><input id="dia-cuid" placeholder="Seu nome" /></div>
+        </div>
+        <label>Alimentação & Higiene</label>
+        <select id="dia-rotina">
+          <option>Aceitou bem • Banho OK / Urina normal</option>
+          <option>Aceitou parcial • Troca de fralda (Urina)</option>
+          <option>Aceitou bem • Troca de fralda (Evacuação)</option>
+          <option>Recusou dieta • Atenção redobrada</option>
+        </select>
+        <label>Humor / Observações do Turno</label>
+        <input id="dia-obs" placeholder="Ex: Calmo, dormiu bem, sem queixas" />
+        <button class="btn btn-green" onclick="salvarDiario()">💾 Registrar Evolução</button>
+      </div>
+      <div id="lista-diario"></div>
+    </section>
+
+    <!-- 5. AGENDA MÉDICA -->
+    <section id="sec-agenda" class="sec">
+      <div class="sec-title">📅 Agenda Médica & Terapias</div>
+      <div class="card">
+        <label>Paciente*</label>
+        <select id="ag-idoso"></select>
+        <label>Compromisso / Especialidade*</label>
+        <input id="ag-titulo" placeholder="Ex: Cardiologista / Fisioterapia" />
+        <div class="grid-2">
+          <div><label>Data*</label><input id="ag-data" maxlength="10" oninput="maskData(this)" placeholder="DD/MM/AAAA" /></div>
+          <div><label>Hora*</label><input id="ag-hora" maxlength="5" oninput="maskHora(this)" placeholder="14:30" /></div>
+        </div>
+        <label>Local / Preparo (Ex: Jejum)</label>
+        <input id="ag-obs" placeholder="Clínica Central - Levar exames" />
+        <button class="btn btn-green" onclick="salvarAgenda()">💾 Agendar Compromisso</button>
+      </div>
+      <div id="lista-agenda"></div>
+    </section>
+
+    <!-- 6. CUIDADORES & ESCALA -->
+    <section id="sec-escala" class="sec">
+      <div class="sec-title">👩‍⚕️ Equipe & Escala de Plantões</div>
+      <div class="card">
+        <label>Cuidador(a)*</label>
+        <input id="esc-cuid" placeholder="Nome do profissional" />
+        <label>Paciente*</label>
+        <select id="esc-idoso"></select>
+        <div class="grid-2">
+          <div><label>Data*</label><input id="esc-data" maxlength="10" oninput="maskData(this)" placeholder="DD/MM/AAAA" /></div>
+          <div><label>Valor (R$)</label><input id="esc-valor" oninput="maskMoeda(this)" placeholder="R$ 220,00" /></div>
+        </div>
+        <label>Turno</label>
+        <select id="esc-turno">
+          <option>12x36 Diurno (07:00-19:00)</option>
+          <option>12x36 Noturno (19:00-07:00)</option>
+          <option>24 Horas</option>
+          <option>Diária Comercial (08:00-17:00)</option>
+        </select>
+        <button class="btn btn-blue" onclick="salvarEscala()">📅 Lançar Plantão</button>
+      </div>
+      <div id="lista-escala"></div>
+    </section>
+
+    <!-- 7. FLUXO DE CAIXA & GERADOR DE PIX -->
+    <section id="sec-caixa" class="sec">
+      <div class="sec-title">💰 Fluxo de Caixa & PIX Oficial</div>
+      <div class="kpi-grid">
+        <div class="kpi" style="background:#14532D;"><span>Entradas</span><strong id="cx-ent">R$ 0,00</strong></div>
+        <div class="kpi" style="background:#7F1D1D;"><span>Saídas</span><strong id="cx-sai">R$ 0,00</strong></div>
+        <div class="kpi" style="background:#1E3A8A;"><span>Saldo</span><strong id="cx-sal">R$ 0,00</strong></div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label>Tipo*</label>
+            <select id="cx-tipo"><option>Entrada (+)</option><option>Saída (-)</option></select>
+          </div>
+          <div>
+            <label>Valor (R$)*</label>
+            <input id="cx-valor" oninput="maskMoeda(this)" placeholder="R$ 0,00" />
+          </div>
+        </div>
+        <label>Descrição*</label>
+        <input id="cx-desc" placeholder="Ex: Mensalidade Home Care / Farmácia" />
+        <label>Paciente</label>
+        <select id="cx-idoso"></select>
+        <button class="btn btn-green" onclick="salvarCaixa()">💾 Lançar no Caixa</button>
+      </div>
+      <div id="lista-caixa"></div>
+    </section>
+
+    <!-- 8. CONFIGURAÇÕES & BACKUP -->
+    <section id="sec-config" class="sec">
+      <div class="sec-title">⚙️ Configurações & Backup</div>
+      <div class="card">
+        <label>Nome da Empresa / Cuidador</label>
+        <input id="cfg-empresa" value="Eloa's Cuidador Pro" />
+        <label>Chave PIX (CPF, CNPJ, Tel ou E-mail)</label>
+        <input id="cfg-pix" placeholder="Sua chave PIX para cobranças" />
+        <label>Cidade PIX</label>
+        <input id="cfg-cidade" value="Camboriu" />
+        <label>Logomarca do Celular</label>
+        <input type="file" id="cfg-logo-file" accept="image/*" onchange="carregarLogoMobile(this)" />
+        <button class="btn btn-green" onclick="salvarConfig()">💾 Salvar Configurações</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🛡️ Backup & Segurança</div>
+        <button class="btn btn-purple" onclick="exportarBackup()">📤 Exportar Backup (.JSON)</button>
+        <button class="btn btn-red" onclick="sairApp()">🚪 Sair e Bloquear App</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL QR CODE (EMERGÊNCIA OU PIX) -->
+  <div id="modal-qr" class="modal">
+    <div class="modal-box">
+      <h3 id="modal-qr-titulo" style="color:#38BDF8;">QR Code</h3>
+      <p id="modal-qr-sub" style="font-size:13px;color:#CBD5E1;margin-top:4px;"></p>
+      <div id="qr-container" style="display:flex;justify-content:center;margin:12px 0;"></div>
+      <input id="qr-payload-txt" readonly style="font-size:11px;text-align:center;margin-bottom:8px;" />
+      <button class="btn btn-blue" onclick="copiarPayloadQR()">📋 Copiar Código</button>
+      <button class="btn btn-gray" onclick="fecharModalQR()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR MOBILE -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="mudarAba('inicio', this)"><span class="ico">🤖</span>Robô</button>
+    <button class="nav-btn" onclick="mudarAba('idosos', this)"><span class="ico">🧓</span>Idosos</button>
+    <button class="nav-btn" onclick="mudarAba('remedios', this)"><span class="ico">💊</span>Remédios</button>
+    <button class="nav-btn" onclick="mudarAba('diario', this)"><span class="ico">📋</span>Diário</button>
+    <button class="nav-btn" onclick="mudarAba('agenda', this)"><span class="ico">📅</span>Agenda</button>
+    <button class="nav-btn" onclick="mudarAba('escala', this)"><span class="ico">👩‍⚕️</span>Escala</button>
+    <button class="nav-btn" onclick="mudarAba('caixa', this)"><span class="ico">💰</span>Caixa</button>
+    <button class="nav-btn" onclick="mudarAba('config', this)"><span class="ico">⚙️</span>Config</button>
+  </nav>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
+

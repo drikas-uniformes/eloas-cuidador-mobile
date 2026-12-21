@@ -1,0 +1,12 @@
+﻿{
+  "name": "Eloa's Cuidador Pro Mobile",
+  "short_name": "Eloas Care",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0284C7",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

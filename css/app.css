@@ -1,0 +1,57 @@
+﻿* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: #0B1120; color: #F8FAFC; padding-bottom: 78px; -webkit-tap-highlight-color: transparent; }
+
+.topbar { position: sticky; top: 0; z-index: 50; background: #020617; border-bottom: 1px solid #1E293B; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.topbar-brand img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
+.topbar-title { font-size: 16px; font-weight: 800; color: #38BDF8; letter-spacing: 0.4px; }
+.badge-online { font-size: 11px; background: #14532D; color: #86EFAC; padding: 4px 8px; border-radius: 99px; font-weight: 700; }
+
+.container { padding: 14px; max-width: 600px; margin: 0 auto; }
+.sec { display: none; }
+.sec.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.sec-title { font-size: 17px; font-weight: 800; color: #38BDF8; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.card { background: #1E293B; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.card-title { font-size: 14px; font-weight: 700; color: #93C5FD; margin-bottom: 10px; }
+
+label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin: 8px 0 4px; }
+input, select, textarea { width: 100%; background: #0F172A; border: 1px solid #334155; color: #FFFFFF; padding: 11px 12px; border-radius: 10px; font-size: 15px; outline: none; }
+input:focus, select:focus { border-color: #38BDF8; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-cep { display: flex; gap: 8px; }
+.row-cep input { flex: 1; }
+
+.btn { width: 100%; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; color: #FFFFFF; cursor: pointer; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-sm { width: auto; padding: 8px 12px; font-size: 12px; margin-top: 0; }
+.btn-green { background: #16A34A; }
+.btn-blue { background: #0284C7; }
+.btn-purple { background: #7C3AED; }
+.btn-amber { background: #D97706; }
+.btn-red { background: #DC2626; }
+.btn-gray { background: #475569; }
+.btn-whats { background: #15803D; }
+
+.item-lista { background: #0F172A; border: 1px solid #334155; border-left: 4px solid #38BDF8; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.item-lista h4 { font-size: 15px; color: #F8FAFC; margin-bottom: 4px; }
+.item-lista p { font-size: 13px; color: #94A3B8; line-height: 1.4; }
+.item-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.kpi { padding: 10px 8px; border-radius: 12px; text-align: center; }
+.kpi span { display: block; font-size: 11px; opacity: 0.9; }
+.kpi strong { font-size: 14px; font-weight: 800; }
+
+.alerta-robo { background: #0F172A; border-left: 4px solid #F59E0B; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; color: #FDE68A; }
+
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #020617; border-top: 1px solid #1E293B; display: flex; overflow-x: auto; z-index: 60; padding: 6px 4px; }
+.nav-btn { flex: 1; min-width: 64px; background: none; border: none; color: #94A3B8; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; padding: 4px 2px; cursor: pointer; }
+.nav-btn span.ico { font-size: 18px; }
+.nav-btn.active { color: #38BDF8; }
+
+.modal { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.88); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+.modal.open { display: flex; }
+.modal-box { background: #1E293B; border: 1px solid #38BDF8; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; text-align: center; }
+.modal-box img { width: 220px; height: 220px; background: white; padding: 8px; border-radius: 12px; margin: 12px auto; }
